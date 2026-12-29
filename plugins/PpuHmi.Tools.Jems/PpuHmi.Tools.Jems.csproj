@@ -1,0 +1,48 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>PpuHmi.Tools.Jems</RootNamespace>
+    <AssemblyName>PpuHmi.Tools.Jems</AssemblyName>
+    <Description>Cell-specific JEMS sign-in tool module. Core projects must not reference this assembly.</Description>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\PpuHmi.Tools.Abstractions\PpuHmi.Tools.Abstractions.csproj">
+      <Private>false</Private>
+      <ExcludeAssets>runtime</ExcludeAssets>
+    </ProjectReference>
+    <ProjectReference Include="..\..\src\PpuHmi.Domain\PpuHmi.Domain.csproj">
+      <Private>false</Private>
+      <ExcludeAssets>runtime</ExcludeAssets>
+    </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm">
+      <PrivateAssets>all</PrivateAssets>
+      <ExcludeAssets>runtime</ExcludeAssets>
+    </PackageReference>
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="PpuHmi.Tools.Jems.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Update="jems.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+  <Target Name="CopyToAppPlugins" AfterTargets="Build">
+    <PropertyGroup>
+      <_AppPluginsDir>$(MSBuildThisFileDirectory)..\..\src\PpuHmi.App\bin\$(Configuration)\$(TargetFramework)\plugins\</_AppPluginsDir>
+    </PropertyGroup>
+    <MakeDir Directories="$(_AppPluginsDir)" />
+    <ItemGroup>
+      <_PluginCopy Include="$(TargetPath)" />
+      <_PluginCopy Include="$(TargetDir)$(TargetName).deps.json" Condition="Exists('$(TargetDir)$(TargetName).deps.json')" />
+      <_PluginCopy Include="$(ProjectDir)jems.json" />
+      <_PluginRuntime Include="$(TargetDir)*.dll" />
+      <_PluginRuntime Remove="$(TargetDir)PpuHmi.*.dll" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_PluginCopy)" DestinationFolder="$(_AppPluginsDir)" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(_PluginRuntime)" DestinationFolder="$(_AppPluginsDir)" SkipUnchangedFiles="true" Condition="'@(_PluginRuntime)' != ''" />
+  </Target>
+</Project>

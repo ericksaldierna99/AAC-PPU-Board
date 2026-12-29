@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>PpuHmi.Domain</RootNamespace>
+    <AssemblyName>PpuHmi.Domain</AssemblyName>
+    <Description>Domain model and ports for the AAC PPU Board HMI.</Description>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>PpuHmi.Presentation</RootNamespace>
+    <AssemblyName>PpuHmi.Presentation</AssemblyName>
+    <Description>ViewModels and navigation. No WPF Dispatcher dependency.</Description>
+    <ProduceReferenceAssembly>true</ProduceReferenceAssembly>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\PpuHmi.Application\PpuHmi.Application.csproj" />
+    <ProjectReference Include="..\PpuHmi.Domain\PpuHmi.Domain.csproj" />
+    <ProjectReference Include="..\PpuHmi.Tools.Abstractions\PpuHmi.Tools.Abstractions.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+  </ItemGroup>
+</Project>

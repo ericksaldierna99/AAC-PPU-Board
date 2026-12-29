@@ -1,0 +1,25 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/PpuHmi.App/PpuHmi.App.csproj" />
+    <Project Path="src/PpuHmi.Application/PpuHmi.Application.csproj" />
+    <Project Path="src/PpuHmi.Domain/PpuHmi.Domain.csproj" />
+    <Project Path="src/PpuHmi.Infrastructure/PpuHmi.Infrastructure.csproj" />
+    <Project Path="src/PpuHmi.Presentation/PpuHmi.Presentation.csproj" />
+    <Project Path="src/PpuHmi.Tools.Abstractions/PpuHmi.Tools.Abstractions.csproj" />
+    <Project Path="src/PpuHmi.Ui/PpuHmi.Ui.csproj" />
+  </Folder>
+  <Folder Name="/plugins/">
+    <Project Path="plugins/PpuHmi.Tools.DataMan/PpuHmi.Tools.DataMan.csproj" />
+    <Project Path="plugins/PpuHmi.Tools.DataMan.Ui/PpuHmi.Tools.DataMan.Ui.csproj" />
+    <Project Path="plugins/PpuHmi.Tools.Jems/PpuHmi.Tools.Jems.csproj" />
+    <Project Path="plugins/PpuHmi.Tools.Jems.Ui/PpuHmi.Tools.Jems.Ui.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/PpuHmi.Application.Tests/PpuHmi.Application.Tests.csproj" />
+    <Project Path="tests/PpuHmi.Domain.Tests/PpuHmi.Domain.Tests.csproj" />
+    <Project Path="tests/PpuHmi.Infrastructure.Tests/PpuHmi.Infrastructure.Tests.csproj" />
+    <Project Path="tests/PpuHmi.Presentation.Tests/PpuHmi.Presentation.Tests.csproj" />
+    <Project Path="tests/PpuHmi.Tools.DataMan.Tests/PpuHmi.Tools.DataMan.Tests.csproj" />
+    <Project Path="tests/PpuHmi.Tools.Jems.Tests/PpuHmi.Tools.Jems.Tests.csproj" />
+  </Folder>
+</Solution>

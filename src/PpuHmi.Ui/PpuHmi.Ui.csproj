@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>PpuHmi.Ui</RootNamespace>
+    <AssemblyName>PpuHmi.Ui</AssemblyName>
+    <Description>WPF views, themes, converters, and indicator primitives.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\PpuHmi.Presentation\PpuHmi.Presentation.csproj" />
+    <ProjectReference Include="..\PpuHmi.Domain\PpuHmi.Domain.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Assets\ur-robot.png" />
+  </ItemGroup>
+</Project>

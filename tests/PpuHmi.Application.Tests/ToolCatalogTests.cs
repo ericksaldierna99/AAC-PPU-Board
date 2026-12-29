@@ -1,0 +1,161 @@
+using PpuHmi.Application.Tools;
+using PpuHmi.Domain.Configuration;
+using PpuHmi.Domain.Process;
+using PpuHmi.Tools.Abstractions;
+
+namespace PpuHmi.Application.Tests;
+
+public sealed class ToolCatalogTests
+{
+    [Fact]
+    public void Enabled_filters_discovered_modules_by_configuration()
+    {
+        var catalog = new ToolCatalog(
+            [new FakeTool("alpha", "Alpha"), new FakeTool("beta", "Beta")],
+            new ToolsConfiguration("beta", ["beta"]));
+
+        Assert.Equal(2, catalog.Discovered.Count);
+        var enabled = Assert.Single(catalog.Enabled);
+        Assert.Equal("beta", enabled.Id);
+        Assert.Equal("beta", catalog.Selected?.Id);
+    }
+
+    [Fact]
+    public void Unknown_selected_id_does_not_throw()
+    {
+        var catalog = new ToolCatalog(
+            [new FakeTool("alpha", "Alpha")],
+            new ToolsConfiguration("missing", ["missing"]));
+
+        Assert.Empty(catalog.Enabled);
+        Assert.Null(catalog.Selected);
+        Assert.Null(catalog.FindEnabled("alpha"));
+    }
+
+    [Fact]
+    public void Empty_enabled_list_exposes_no_modules()
+    {
+        var catalog = new ToolCatalog(
+            [new FakeTool("alpha", "Alpha")],
+            new ToolsConfiguration(null, []));
+
+        Assert.Empty(catalog.Enabled);
+        Assert.Null(catalog.Selected);
+    }
+
+    [Fact]
+    public void Views_are_kept_for_the_shell_to_resolve()
+    {
+        var factory = new FakeViewFactory();
+        var catalog = new ToolCatalog(
+            [new FakeTool("alpha", "Alpha")],
+            new ToolsConfiguration("alpha", ["alpha"]),
+            [factory]);
+
+        Assert.Same(factory, Assert.Single(catalog.Views));
+    }
+
+    [Fact]
+    public void Enabled_modules_are_activated_and_barcode_is_null_without_a_plugin()
+    {
+        var tool = new FakeTool("alpha", "Alpha");
+        var catalog = new ToolCatalog(
+            [tool],
+            new ToolsConfiguration("alpha", ["alpha"]));
+
+        Assert.Equal(1, tool.ActivateCalls);
+        Assert.Same(NullBarcodeTelemetry.Instance, catalog.Barcode);
+    }
+
+    [Fact]
+    public void Enabled_barcode_module_is_exposed_without_naming_dataman()
+    {
+        var tool = new FakeBarcode("cell-scanner");
+        var catalog = new ToolCatalog(
+            [tool],
+            new ToolsConfiguration("cell-scanner", ["cell-scanner"]));
+
+        Assert.Same(tool, catalog.Barcode);
+        Assert.Equal(1, tool.ActivateCalls);
+    }
+
+    [Fact]
+    public void Catalog_does_not_depend_on_a_concrete_plugin_type()
+    {
+        var application = typeof(ToolCatalog).Assembly;
+        Assert.DoesNotContain(
+            application.GetReferencedAssemblies(),
+            name => name.Name is "PpuHmi.Tools.DataMan");
+        Assert.Null(application.GetType("PpuHmi.Tools.DataMan.DataManToolModule"));
+        Assert.DoesNotContain(
+            application.GetReferencedAssemblies(),
+            name => name.Name is "PpuHmi.Tools.Jems");
+        Assert.Null(application.GetType("PpuHmi.Tools.Jems.JemsToolModule"));
+        Assert.DoesNotContain(
+            application.GetReferencedAssemblies(),
+            name => name.Name is "PpuHmi.Tools.Screwdriver");
+    }
+
+    private sealed class FakeTool : IToolModule
+    {
+        public FakeTool(string id, string displayName)
+        {
+            Id = id;
+            DisplayName = displayName;
+        }
+
+        public string Id { get; }
+
+        public string DisplayName { get; }
+
+        public IReadOnlyList<string> RequiredPlcTags => [];
+
+        public int ActivateCalls { get; private set; }
+
+        public object CreateViewModel(IToolHost host) => new object();
+
+        public void Activate() => ActivateCalls++;
+    }
+
+    private sealed class FakeBarcode : IToolModule, IBarcodeTelemetry
+    {
+        public FakeBarcode(string id) => Id = id;
+
+        public string Id { get; }
+
+        public string DisplayName => Id;
+
+        public IReadOnlyList<string> RequiredPlcTags => [];
+
+        public int ActivateCalls { get; private set; }
+
+        public BarcodeSnapshot Current => BarcodeSnapshot.Unavailable();
+
+        public IObservable<BarcodeSnapshot> Snapshots => NullBarcodeTelemetry.Instance.Snapshots;
+
+        public string Host => string.Empty;
+
+        public int Port => 23;
+
+        public string Model => "DM80-D2A48A";
+
+        public void ApplyEndpoint(string host, int port)
+        {
+        }
+
+        public Task TriggerAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
+
+        public object CreateViewModel(IToolHost host) => new object();
+
+        public void Activate() => ActivateCalls++;
+    }
+
+    private sealed class FakeViewFactory : IToolViewFactory
+    {
+        public Type ViewModelType => typeof(object);
+
+        public Type ViewType => typeof(object);
+
+        public object CreateView(object viewModel) => viewModel;
+    }
+}
